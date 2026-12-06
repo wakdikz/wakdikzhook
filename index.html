@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WAKDIKZ FISH IT</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:#fff;font-family:Arial;padding:20px}
+header{padding:15px 0;border-bottom:1px solid #253047}
+h1{font-size:24px}
+span{color:#5595ff}
+main{max-width:850px;margin:35px auto}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#111b2c;border:1px solid #273650;padding:20px;border-radius:14px}
+small{color:#91a1ba}
+strong{display:block;font-size:30px;margin-top:10px}
+input,select{padding:13px;background:#111b2c;color:white;border:1px solid #273650;border-radius:9px;width:100%;margin-top:15px}
+.fish{display:flex;gap:15px;align-items:center;margin-top:12px}
+.fish img{width:75px;height:75px;object-fit:cover;border-radius:10px;background:#26344a}
+.fish p{color:#aab8cf;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<b>WAKDIKZ <span>FISH IT</span></b>
+</header>
+<main>
+<p><small>FISH TRACKING SYSTEM</small></p>
+<h1>Catch Dashboard.</h1>
+<div class="stats">
+<div class="card"><small>TOTAL CATCH</small><strong id="total">0</strong></div>
+<div class="card"><small>SECRET FISH</small><strong id="secret">0</strong></div>
+</div>
+<input id="search" placeholder="Cari nama ikan...">
+<select id="filter">
+<option value="">Semua rarity</option>
+<option>Secret</option>
+<option>Mythic</option>
+<option>Legendary</option>
+<option>Epic</option>
+<option>Rare</option>
+<option>Common</option>
+</select>
+<h3>Latest Catches</h3>
+<div id="list"><p>Belum ada data tangkapan.</p></div>
+</main>
+<script>
+let fishData=[];
+const list=document.getElementById("list");
+
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+let r=document.getElementById("filter").value.toLowerCase();
+let data=fishData.filter(f=>
+(f.fish_name||"").toLowerCase().includes(q)&&
+(!r||(f.rarity||"").toLowerCase()===r)
+);
+list.innerHTML="";
+data.forEach(f=>{
+let item=document.createElement("div");
+item.className="card fish";
+let img=document.createElement("img");
+img.src=f.image_url||"";
+img.alt=f.fish_name||"Fish";
+img.onerror=()=>img.style.display="none";
+let info=document.createElement("div");
+let name=document.createElement("b");
+name.textContent=f.fish_name||"Unknown";
+let details=document.createElement("p");
+details.textContent=(f.rarity||"-")+" • "+(f.mutation||"None");
+let price=document.createElement("p");
+price.textContent="Harga: "+(f.price??"-");
+let weight=document.createElement("p");
+weight.textContent="Berat: "+(f.weight??"-");
+info.append(name,details,price,weight);
+item.append(img,info);
+list.append(item);
+});
+document.getElementById("total").textContent=fishData.length;
+document.getElementById("secret").textContent=
+fishData.filter(f=>(f.rarity||"").toLowerCase()==="secret").length;
+}
+document.getElementById("search").oninput=render;
+document.getElementById("filter").onchange=render;
+</script>
+</body>
+</html>
